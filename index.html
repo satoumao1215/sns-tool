@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SNS Tool">
+<meta name="theme-color" content="#ff4500">
+<title>SNS Growth Tool v5.4</title>
+<style>
+:root {
+  --bg:#000;--bg2:#0d0d0d;--surface:#111;--surface2:#181818;--surface3:#202020;
+  --border:#2f2f2f;--border2:#3a3a3a;--accent:#1d9bf0;--orange:#ff4500;--orange2:#ff6a00;
+  --green:#00ba7c;--red:#f4212e;--gold:#ffd700;--text:#e7e9ea;--text2:#71767b;--text3:#404040;
+  --r:16px;--r2:12px;--r3:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px;overflow-x:hidden}
+.header{position:sticky;top:0;z-index:200;background:rgba(0,0,0,0.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:max(env(safe-area-inset-top),12px) 16px 0}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-txt{font-size:16px;font-weight:800}
+.logo-ver{font-size:10px;font-weight:700;color:var(--orange);background:rgba(255,69,0,0.1);border:1px solid rgba(255,69,0,0.2);padding:2px 7px;border-radius:20px}
+.char-btn{font-size:11px;font-weight:700;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 12px;cursor:pointer;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.char-btn.set{color:var(--green);border-color:rgba(0,186,124,0.3)}
+.tab-nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:0}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{flex-shrink:0;font-size:11px;font-weight:700;font-family:inherit;color:var(--text2);background:transparent;border:none;border-bottom:2px solid transparent;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange)}
+.page{display:none;padding:16px;animation:fadeIn 0.2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.form-lbl{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;margin-top:14px}
+.form-lbl:first-child{margin-top:0}
+input,textarea,select{width:100%;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--r2);padding:13px 14px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .15s;-webkit-appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--orange)}
+input::placeholder,textarea::placeholder{color:var(--text3);font-size:13px}
+textarea{resize:none;line-height:1.6}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2371767b'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.hint{font-size:11px;color:var(--text2);margin-top:5px;line-height:1.6}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:var(--r2);padding:16px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity .1s,transform .1s}
+.btn:active{opacity:.75;transform:scale(.98)}
+.btn+.btn{margin-top:8px}
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;margin-top:16px}
+.btn-outline{background:transparent;border:1.5px solid var(--border2);color:var(--text2);margin-top:8px}
+.btn-ghost{background:var(--surface2);color:var(--text2);margin-top:8px}
+.btn-green{background:var(--green);color:#fff;margin-top:8px}
+.btn-sm{padding:8px 14px;font-size:12px;width:auto;display:inline-flex;border-radius:var(--r3);margin-top:0}
+.count-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.count-opt{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r2);padding:12px;text-align:center;cursor:pointer;font-size:15px;font-weight:700;font-family:inherit;color:var(--text2);transition:all .15s}
+.count-opt.active{border-color:var(--orange);color:var(--orange);background:rgba(255,69,0,0.07)}
+.prompt-box{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r2);padding:14px;font-size:12px;line-height:1.8;color:#aaa;max-height:280px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;margin-bottom:10px;font-family:'SF Mono','Courier New',monospace;transition:border-color .2s}
+.prompt-box.copied{border-color:var(--accent)}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.ai-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:12px 6px;text-decoration:none;color:var(--text2);font-size:11px;font-weight:700;cursor:pointer}
+.ai-btn:active{border-color:var(--orange)}
+.ai-icon{font-size:20px}
+.err{display:none;background:rgba(244,33,46,0.08);border:1px solid rgba(244,33,46,0.2);border-radius:var(--r3);padding:10px 14px;font-size:12px;color:#f4212e;margin-top:8px;line-height:1.5}
+.err.show{display:block}
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:32px;margin-bottom:10px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:10px 20px;font-size:13px;font-weight:600;color:var(--text);opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;z-index:500;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;text-align:center}
+.stat-val{font-size:22px;font-weight:800;color:var(--orange);line-height:1}
+.stat-lbl{font-size:10px;color:var(--text2);margin-top:4px}
+.chart-row{margin-bottom:10px}
+.chart-header{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.chart-key{color:var(--text2)}
+.chart-val{color:var(--orange);font-weight:700}
+.chart-bg{background:var(--surface3);border-radius:4px;height:6px;overflow:hidden}
+.chart-bar{height:100%;background:linear-gradient(90deg,var(--orange),var(--orange2));border-radius:4px;transition:width .5s ease}
+.char-saved{display:none;background:rgba(0,186,124,0.06);border:1px solid rgba(0,186,124,0.2);border-radius:var(--r2);padding:12px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.7}
+.char-saved.show{display:block}
+.char-saved-title{font-size:11px;font-weight:700;color:var(--green);margin-bottom:6px}
+.step-row{display:flex;gap:12px;margin-bottom:14px}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-body{flex:1}
+.step-lbl{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.idea-card{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:8px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.idea-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--orange)}
+.idea-card:active,.idea-card.selected{border-color:var(--orange);background:rgba(255,69,0,0.05)}
+.idea-num{font-size:9px;font-weight:700;color:var(--orange);margin-bottom:5px;letter-spacing:1px}
+.idea-theme{font-size:14px;font-weight:700;line-height:1.5;color:var(--text)}
+.idea-meta{font-size:11px;color:var(--text2);margin-top:6px}
+.rec-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:13px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<header class="header">
+  <div class="header-top">
+    <div class="logo">
+      <span style="font-size:22px">🐧</span>
+      <span class="logo-txt">SNS Growth Tool</span>
+      <span class="logo-ver">v5.4</span>
+    </div>
+    <button class="char-btn" id="char-btn" onclick="goTab('char')">⚙️ キャラ未設定</button>
+  </div>
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="goTab('post')">📝 投稿</button>
+    <button class="tab-btn" onclick="goTab('daily')">📅 1日用</button>
+    <button class="tab-btn" onclick="goTab('thread')">🧵 スレッド</button>
+    <button class="tab-btn" onclick="goTab('reply')">💬 リプライ</button>
+    <button class="tab-btn" onclick="goTab('idea')">💡 アイデア</button>
+    <button class="tab-btn" onclick="goTab('buzz')">🔥 バズ分析</button>
+    <button class="tab-btn" onclick="goTab('stats')">📊 分析</button>
+    <button class="tab-btn" onclick="goTab('char')">⚙️ キャラ</button>
+  </nav>
+</header>
+
+<!-- 投稿生成 -->
+<div class="page active" id="page-post">
+  <div class="card">
+    <div class="card-lbl">投稿生成</div>
+    <div class="form-lbl">📥 ネタを入力（なんでもOK）</div>
+    <textarea id="post-neta" rows="5" placeholder="以下をなんでも貼ってください：&#10;&#10;• YouTube URL：https://youtu.be/xxxxx&#10;• Xのバズ投稿URL：https://x.com/...&#10;• ニュース記事タイトル&#10;• 日常の出来事・メモ&#10;• 複数まとめてOK"></textarea>
+    <div class="hint">💡 YouTube・X URL・記事・日常メモ何でもOK。AIが自動判定します</div>
+    <div class="form-lbl">🔑 必ず入れたいキーワード（任意）</div>
+    <input type="text" id="post-trend" placeholder="例：NISA、BTC、副業、円安...">
+    <div class="form-lbl">生成数</div>
+    <div class="count-row">
+      <button class="count-opt" onclick="setCnt(5,this)">5個</button>
+      <button class="count-opt active" onclick="setCnt(10,this)">10個</button>
+      <button class="count-opt" onclick="setCnt(20,this)">20個</button>
+    </div>
+    <button class="btn btn-primary" onclick="genPost()">⚡ 投稿を生成する</button>
+    <div class="err" id="post-err"></div>
+  </div>
+  <div id="post-result" style="display:none">
+    <div class="card">
+      <div class="card-lbl">生成されたプロンプト</div>
+      <div class="prompt-box" id="post-prompt"></div>
+      <button class="btn btn-primary" onclick="copyBox('post-prompt','post-copy-btn')" id="post-copy-btn">📋 コピーしてAIに貼り付ける</button>
+      <div class="ai-grid">
+        <a href="https://gemini.google.com" target="_blank" class="ai-btn"><span class="ai-icon">✨</span>Gemini</a>
+        <a href="https://claude.ai" target="_blank" class="ai-btn"><span class="ai-icon">🤖</span>Claude</a>
+        <a href="https://chat.openai.com" target="_blank" class="ai-btn"><span class="ai-icon">💬</span>GPT</a>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="resetSection('post')">🔄 もう一度作る</button>
+  </div>
+</div>
+
+<!-- 1日用 -->
+<div class="page" id="page-daily">
+  <div class="card">
+    <div class="card-lbl">📅 1日分まとめて生成</div>
+    <p class="hint" style="margin-bottom:12px">朝のあいさつ＋通常投稿＋夜のあいさつを1セットで生成します</p>
+    <div class="form-lbl">📥 今日のネタ（任意）</div>
+    <textarea id="daily-neta" rows="4" placeholder="YouTube URL・ニュース・日常メモなど何でもOK（空白でも生成できます）"></textarea>
+    <div class="form-lbl">🔑 今日のキーワード（任意）</div>
+    <input type="text" id="daily-trend" placeholder="例：NISA、BTC、Uber副業...">
+    <div class="form-lbl">通常投稿の数（あいさつ除く）</div>
+    <div class="count-row">
+      <button class="count-opt" onclick="setDailyCnt(8,this)">8個</button>
+      <button class="count-opt active" onclick="setDailyCnt(18,this)">18個</button>
+    </div>
+    <div class="hint">合計：8個→10投稿 / 18個→20投稿（おはよう＋おやすみ含む）</div>
+    <button class="btn btn-primary" onclick="genDaily()">📅 1日分をまとめて生成する</button>
+    <div class="err" id="daily-err"></div>
+  </div>
+  <div id="daily-result" style="display:none">
+    <div class="card">
+      <div class="card-lbl">生成されたプロンプト</div>
+      <div class="prompt-box" id="daily-prompt"></div>
+      <button class="btn btn-primary" onclick="copyBox('daily-prompt','daily-copy-btn')" id="daily-copy-btn">📋 コピーしてAIに貼り付ける</button>
+      <div class="ai-grid">
+        <a href="https://gemini.google.com" target="_blank" class="ai-btn"><span class="ai-icon">✨</span>Gemini</a>
+        <a href="https://claude.ai" target="_blank" class="ai-btn"><span class="ai-icon">🤖</span>Claude</a>
+        <a href="https://chat.openai.com" target="_blank" class="ai-btn"><span class="ai-icon">💬</span>GPT</a>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="resetSection('daily')">🔄 もう一度作る</button>
+  </div>
+</div>
+
+<!-- スレッド -->
+<div class="page" id="page-thread">
+  <div class="card">
+    <div class="card-lbl">スレッド生成（5投稿）</div>
+    <div class="form-lbl">テーマ・体験 *</div>
+    <textarea id="thread-theme" rows="3" placeholder="例：Uber副業を始めて3ヶ月で月3万稼げるようになった話"></textarea>
+    <div class="form-lbl">キーワード（任意）</div>
+    <input type="text" id="thread-kw" placeholder="例：副業、収入アップ、継続">
+    <button class="btn btn-primary" onclick="genThread()">🧵 スレッドを生成する</button>
+    <div class="err" id="thread-err"></div>
+  </div>
+  <div id="thread-result" style="display:none">
+    <div class="card">
+      <div class="card-lbl">生成されたプロンプト</div>
+      <div class="prompt-box" id="thread-prompt"></div>
+      <button class="btn btn-primary" onclick="copyBox('thread-prompt','thread-copy-btn')" id="thread-copy-btn">📋 コピーする</button>
+      <div class="ai-grid">
+        <a href="https://gemini.google.com" target="_blank" class="ai-btn"><span class="ai-icon">✨</span>Gemini</a>
+        <a href="https://claude.ai" target="_blank" class="ai-btn"><span class="ai-icon">🤖</span>Claude</a>
+        <a href="https://chat.openai.com" target="_blank" class="ai-btn"><span class="ai-icon">💬</span>GPT</a>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="resetSection('thread')">🔄 もう一度</button>
+  </div>
+</div>
+
+<!-- リプライ -->
+<div class="page" id="page-reply">
+  <div class="card">
+    <div class="card-lbl">リプライ生成</div>
+    <div class="form-lbl">リプしたい投稿（本文をコピペ）*</div>
+    <textarea id="reply-post" rows="5" placeholder="投稿の本文をここに貼り付けてください&#10;&#10;⚠️ URLではなく本文をコピペしてください"></textarea>
+    <button class="btn btn-primary" onclick="genReply()">💬 リプライを生成する</button>
+    <div class="err" id="reply-err"></div>
+  </div>
+  <div id="reply-result" style="display:none">
+    <div class="card">
+      <div class="card-lbl">生成されたプロンプト</div>
+      <div class="prompt-box" id="reply-prompt"></div>
+      <button class="btn btn-primary" onclick="copyBox('reply-prompt','reply-copy-btn')" id="reply-copy-btn">📋 コピーする</button>
+      <div class="ai-grid">
+        <a href="https://gemini.google.com" target="_blank" class="ai-btn"><span class="ai-icon">✨</span>Gemini</a>
+        <a href="https://claude.ai" target="_blank" class="ai-btn"><span class="ai-icon">🤖</span>Claude</a>
+        <a href="https://chat.openai.com" target="_blank" class="ai-btn"><span class="ai-icon">💬</span>GPT</a>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="resetSection('reply')">🔄 もう一度</button>
+  </div>
+</div>
+
+<!-- アイデア -->
+<div class="page" id="page-idea">
+  <div class="card">
+    <div class="card-lbl">投稿アイデア生成</div>
+    <div class="form-lbl">トレンドワード *</div>
+    <input type="text" id="idea-trend" placeholder="例：NISA改正、BTC高騰、円安、物価上昇...">
+    <button class="btn btn-primary" onclick="genIdeas()">💡 アイデアを生成する</button>
+    <div class="err" id="idea-err"></div>
+  </div>
+  <div id="idea-results" style="display:none">
+    <div class="card">
+      <div class="card-lbl">今日のテーマ候補</div>
+      <p class="hint" style="margin-bottom:12px">👆 タップすると投稿生成に反映</p>
+      <div id="idea-list"></div>
+    </div>
+    <div id="idea-apply" style="display:none">
+      <div class="card" style="border-color:var(--orange)">
+        <div class="card-lbl">選択中</div>
+        <div id="idea-selected" style="font-size:14px;font-weight:700;color:var(--orange);line-height:1.5;margin-bottom:12px"></div>
+        <button class="btn btn-primary" style="margin-top:0" onclick="applyIdea()">⚡ このテーマで投稿生成する</button>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="resetIdea()">🔄 もう一度生成</button>
+  </div>
+</div>
+
+<!-- バズ分析 -->
+<div class="page" id="page-buzz">
+  <div class="card">
+    <div class="card-lbl">バズ投稿を分析する</div>
+    <div class="form-lbl">投稿本文（本文をコピペ）*</div>
+    <textarea id="buzz-text" rows="6" placeholder="バズった投稿の本文をここに貼り付けてください"></textarea>
+    <button class="btn btn-primary" onclick="genBuzz()">🔥 バズ分析プロンプトを生成する</button>
+    <div class="err" id="buzz-err"></div>
+  </div>
+  <div id="buzz-result" style="display:none">
+    <div class="card">
+      <div class="card-lbl">バズ分析プロンプト</div>
+      <div class="prompt-box" id="buzz-prompt"></div>
+      <button class="btn btn-primary" onclick="copyBox('buzz-prompt','buzz-copy-btn')" id="buzz-copy-btn">📋 コピーする</button>
+      <div class="ai-grid">
+        <a href="https://gemini.google.com" target="_blank" class="ai-btn"><span class="ai-icon">✨</span>Gemini</a>
+        <a href="https://claude.ai" target="_blank" class="ai-btn"><span class="ai-icon">🤖</span>Claude</a>
+        <a href="https://chat.openai.com" target="_blank" class="ai-btn"><span class="ai-icon">💬</span>GPT</a>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="resetSection('buzz')">🔄 もう一度</button>
+  </div>
+</div>
+
+<!-- 投稿分析 -->
+<div class="page" id="page-stats">
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="st-total">0</div><div class="stat-lbl">記録数</div></div>
+    <div class="stat-box"><div class="stat-val" id="st-avg">0</div><div class="stat-lbl">平均インプ</div></div>
+    <div class="stat-box"><div class="stat-val" id="st-best">0</div><div class="stat-lbl">最高インプ</div></div>
+    <div class="stat-box"><div class="stat-val" id="st-like">0</div><div class="stat-lbl">平均いいね</div></div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">タイプ別インプ</div>
+    <div id="stats-chart"><div class="empty"><div class="empty-icon">📊</div>投稿を記録すると表示されます</div></div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">投稿を記録する</div>
+    <div class="form-lbl">投稿内容（一部でOK）</div>
+    <textarea id="rec-text" rows="2" placeholder="投稿の冒頭をコピペ"></textarea>
+    <div class="form-lbl">タイプ</div>
+    <select id="rec-type"><option>短文</option><option>長文</option><option>スレッド</option><option>論争</option><option>質問系</option><option>あいさつ</option></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
+      <div><div class="form-lbl">インプ</div><input type="number" id="rec-imp" placeholder="例:1100"></div>
+      <div><div class="form-lbl">いいね</div><input type="number" id="rec-like" placeholder="例:11"></div>
+      <div><div class="form-lbl">RT</div><input type="number" id="rec-rt" placeholder="例:3"></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveRec()">💾 記録する</button>
+  </div>
+  <div class="card">
+    <div class="card-lbl">記録一覧</div>
+    <div id="rec-list"><div class="empty"><div class="empty-icon">📝</div>まだ記録がありません</div></div>
+  </div>
+</div>
+
+<!-- キャラ設定 -->
+<div class="page" id="page-char">
+  <div class="char-saved" id="char-saved">
+    <div class="char-saved-title">✅ キャラ設定保存済み</div>
+    <div id="char-saved-val"></div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">キャラ設定 <span style="font-size:9px;background:rgba(255,69,0,0.1);color:var(--orange);border:1px solid rgba(255,69,0,0.2);padding:2px 8px;border-radius:20px;font-weight:700">localStorage保存</span></div>
+    <p class="hint" style="margin-bottom:14px">一度設定すると全機能に自動反映されます</p>
+    <div class="step-row"><div class="step-num">1</div><div class="step-body"><div class="step-lbl">X アカウント名</div><input type="text" id="c-account" placeholder="@yourname"></div></div>
+    <div class="step-row"><div class="step-num">2</div><div class="step-body"><div class="step-lbl">年齢・職業・状況</div><input type="text" id="c-profile" placeholder="例：25歳 ITエンジニア 手取り20万"></div></div>
+    <div class="step-row"><div class="step-num">3</div><div class="step-body"><div class="step-lbl">発信テーマ（カンマ区切り）</div><input type="text" id="c-themes" placeholder="例：NISA,BTC,副業,転職,筋トレ"></div></div>
+    <div class="step-row"><div class="step-num">4</div><div class="step-body"><div class="step-lbl">ターゲット読者</div><input type="text" id="c-target" placeholder="例：将来不安な20代凡人"></div></div>
+    <div class="step-row"><div class="step-num">5</div><div class="step-body"><div class="step-lbl">キャラの核・発信軸</div><textarea id="c-core" rows="2" placeholder="例：凡人が努力と戦略で変われることを等身大で証明する"></textarea></div></div>
+    <div class="step-row"><div class="step-num">6</div><div class="step-body"><div class="step-lbl">Xのプロフィール文</div><textarea id="c-bio" rows="3" placeholder="Xのプロフィール欄の文章をそのまま貼り付けてください"></textarea></div></div>
+    <div class="step-row"><div class="step-num">7</div><div class="step-body"><div class="step-lbl">固定ツイート</div><textarea id="c-pinned" rows="4" placeholder="固定している投稿の本文をそのまま貼り付けてください"></textarea></div></div>
+    <div class="step-row"><div class="step-num">8</div><div class="step-body"><div class="step-lbl">過去の投稿サンプル（文体学習）</div><textarea id="c-samples" rows="8" placeholder="過去に書いた投稿を3〜10個貼り付けてください&#10;AIが文体・口調・リズムを学習して同じキャラで生成します"></textarea></div></div>
+    <button class="btn btn-primary" onclick="saveChar()">💾 キャラ設定を保存する</button>
+    <div class="err" id="char-err"></div>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+      <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:10px">💾 バックアップ・復元</div>
+      <button class="btn btn-outline" onclick="exportChar()">📤 設定をエクスポート（コピー）</button>
+      <div class="hint" style="margin-bottom:8px">↑ コピーしてメモ帳に保存しておく</div>
+      <textarea id="import-text" rows="3" placeholder="エクスポートしたテキストをここに貼り付けてください"></textarea>
+      <button class="btn btn-ghost" onclick="importChar()">📥 設定をインポート（復元）</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ── State ──
+let char = JSON.parse(localStorage.getItem('sgt_char')||'null');
+let records = JSON.parse(localStorage.getItem('sgt_records')||'[]');
+let postCount = 10;
+let dailyCount = 18;
+let selectedIdea = '';
+let prompts = {};
+
+// ── Tab ──
+const TABS = ['post','daily','thread','reply','idea','buzz','stats','char'];
+function goTab(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  const i=TABS.indexOf(n);
+  document.querySelectorAll('.tab-btn')[i].classList.add('active');
+  window.scrollTo(0,0);
+  if(n==='stats')renderStats();
+}
+
+// ── Char ──
+function getChar(){
+  if(!char) return '・キャラ設定が未登録です。⚙️キャラタブから設定してください。';
+  let s='';
+  if(char.account) s+=`・X：${char.account}\n`;
+  if(char.profile) s+=`・${char.profile}\n`;
+  if(char.themes)  s+=`・発信テーマ：${char.themes}\n`;
+  if(char.target)  s+=`・ターゲット：${char.target}\n`;
+  if(char.core)    s+=`・発信軸：${char.core}\n`;
+  if(char.bio)     s+=`・プロフィール：${char.bio}\n`;
+  if(char.pinned)  s+=`\n# 固定ツイート（この文体・構成・トーンを必ず真似ること）\n${char.pinned}\n`;
+  if(char.samples) s+=`\n# 過去の投稿サンプル（この口調・リズム・言葉遣いを完全に真似ること）\n${char.samples}`;
+  return s;
+}
+function saveChar(){
+  const acc=document.getElementById('c-account').value.trim();
+  if(!acc){showErr('char-err','アカウント名を入力してください');return;}
+  char={account:acc,profile:el('c-profile'),themes:el('c-themes'),target:el('c-target'),core:el('c-core'),bio:el('c-bio'),pinned:el('c-pinned'),samples:el('c-samples')};
+  localStorage.setItem('sgt_char',JSON.stringify(char));
+  updateCharUI();hideErr('char-err');showToast('✅ キャラ設定を保存しました');
+}
+function loadChar(){
+  if(!char)return;
+  setEl('c-account',char.account);setEl('c-profile',char.profile);setEl('c-themes',char.themes);
+  setEl('c-target',char.target);setEl('c-core',char.core);setEl('c-bio',char.bio);
+  setEl('c-pinned',char.pinned);setEl('c-samples',char.samples);
+  updateCharUI();
+}
+function updateCharUI(){
+  const btn=document.getElementById('char-btn');
+  const saved=document.getElementById('char-saved');
+  const val=document.getElementById('char-saved-val');
+  if(char&&char.account){
+    btn.textContent='✅ '+char.account;btn.classList.add('set');
+    saved.classList.add('show');
+    val.textContent=(char.account||'')+' / '+(char.profile||'')+' / '+(char.themes||'');
+  }else{
+    btn.textContent='⚙️ キャラ未設定';btn.classList.remove('set');
+    saved.classList.remove('show');
+  }
+}
+function exportChar(){
+  if(!char){showToast('⚠️ まずキャラ設定を保存してください');return;}
+  copyText('🐧CHAR_V1🐧'+JSON.stringify(char));
+  showToast('📤 コピーしました！メモ帳に保存してください');
+}
+function importChar(){
+  const txt=document.getElementById('import-text').value.trim();
+  if(!txt){showToast('⚠️ テキストを貼り付けてください');return;}
+  try{
+    const json=txt.includes('🐧CHAR_V1🐧')?txt.replace('🐧CHAR_V1🐧',''):txt;
+    const imp=JSON.parse(json);
+    if(!imp.account)throw new Error('invalid');
+    char=imp;localStorage.setItem('sgt_char',JSON.stringify(char));
+    loadChar();document.getElementById('import-text').value='';
+    showToast('✅ キャラ設定を復元しました！');
+  }catch(e){showToast('❌ インポートに失敗しました');}
+}
+
+// ── Count ──
+function setCnt(n,el){postCount=n;document.querySelectorAll('#page-post .count-opt').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function setDailyCnt(n,el){dailyCount=n;document.querySelectorAll('#page-daily .count-opt').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+
+// ── Neta Parser ──
+function parseNeta(raw){
+  const lines=raw.split('\n').map(l=>l.trim()).filter(l=>l);
+  const yt=lines.filter(l=>l.includes('youtu.be')||l.includes('youtube.com'));
+  const xb=lines.filter(l=>l.includes('x.com')||l.includes('twitter.com'));
+  const txt=lines.filter(l=>!l.includes('youtu')&&!l.includes('x.com')&&!l.includes('twitter.com'));
+  return{yt,xb,txt};
+}
+function buildYtBlock(yt){
+  if(!yt.length)return'';
+  return '\n# 【最優先】参考YouTube動画\n'+yt.join('\n')+'\n\nこの動画を実際に見て内容を完全に理解すること。\n以下の順番で作業すること：\nSTEP1：動画を見て要点・学び・気づき・キーワードを5個以上抽出する\nSTEP2：抽出した内容をキャラの実体験・視点・言葉に変換する\nSTEP3：変換した内容をバズの型に当てはめて投稿を作る\n\n重要：バズの型より動画内容の反映を優先すること。動画と無関係な投稿は禁止。';
+}
+function buildBuzzBlock(xb,n){
+  if(!xb.length)return'';
+  return '\n# バズ投稿の構造分析\n'+xb.join('\n')+'\n1行目の型・なぜ伸びたか・改行リズムを分析して'+n+'個中5個以上に反映すること。';
+}
+function buildTextBlock(txt){
+  if(!txt.length)return'';
+  return '\n# 今日のネタ・テーマ\n'+txt.join('\n')+'\n上記のネタをキャラの視点・体験に変換して投稿に使うこと。';
+}
+
+// ── Post ──
+function genPost(){
+  const raw=el('post-neta');const trend=el('post-trend');
+  if(!raw){showErr('post-err','ネタを入力してください');return;}
+  hideErr('post-err');
+  const{yt,xb,txt}=parseNeta(raw);
+  const n=postCount;
+  const shortN=n===5?3:n===10?5:10;
+  const longN=n===5?1:n===10?3:6;
+  const qN=n-shortN-longN;
+
+  const prompt=[
+    '# キャラ設定（絶対に変えない）',getChar(),
+    buildYtBlock(yt),buildBuzzBlock(xb,n),buildTextBlock(txt),
+    trend?'\n# 必須キーワード\n以下を全投稿に自然に含める：'+trend:'',
+    '',
+    '# 投稿を'+n+'個作成',
+    '',
+    '## 絶対ルール',
+    '・【最重要】全投稿140字以内（日本語140文字。絶対に超えてはいけない）',
+    '・長文禁止ではないが140字は厳守',
+    '・1行は最大20文字で改行',
+    '・空行でリズムを作る',
+    '・AI感を消す（「〜でしょう」「〜と言えます」「〜しましょう」禁止）',
+    '・語尾に変化：〜だ／〜した／〜なんだよね／〜じゃない？を混在',
+    '・🔥💪🐧などの絵文字を1投稿1〜2個',
+    yt.length>0?'・全投稿でYouTube動画のテーマ・キーワードを反映すること':'',
+    '',
+    '',
+    '## 良い投稿の例',
+    '「25歳でNISA月5万、これだけでかなり強い。やってる人少なすぎる。」（短文・1文）',
+    '「副業やってると「そんなに金欲しいの？」って言われるけど\n違う\n選択肢が欲しいだけ🔥」（長文・対比）',
+    '「投資で増えたお金、何買う？俺は「嫌なこと断る権利」だね みんなは？🐧」（問いかけ）',
+    '',
+    '## 構成（'+n+'個）',
+    '・短文（1〜2文・50字以内）：'+shortN+'個',
+    '・長文（3〜6行・140字以内）：'+longN+'個',
+    '・問いかけ型（？で終える）：'+qN+'個',
+    '・共感系・数字系・本音・論争・対比をバランスよく',
+    '',
+    '## マネタイズ布石',
+    '・失敗談・本音：'+Math.max(2,Math.floor(n*0.2))+'個以上',
+    '・「フォローで並走しよう」系：'+Math.max(1,Math.floor(n*0.1))+'個',
+    '',
+    '## 出力形式（必ず守る）',
+    '---1---','[投稿文]','','---2---','[投稿文]','','（---'+n+'---まで続ける）'
+  ].filter(l=>l!==false&&l!==null&&l!==undefined).join('\n');
+
+  prompts.post=prompt;
+  document.getElementById('post-prompt').textContent=prompt;
+  document.getElementById('post-result').style.display='block';
+  window.scrollTo(0,300);
+}
+
+// ── Daily ──
+function genDaily(){
+  const raw=el('daily-neta');const trend=el('daily-trend');
+  hideErr('daily-err');
+  const n=dailyCount;
+  const{yt,xb,txt}=raw?parseNeta(raw):{yt:[],xb:[],txt:[]};
+
+  const prompt=[
+    '# キャラ設定（絶対に変えない）',getChar(),
+    buildYtBlock(yt),buildBuzzBlock(xb,n),buildTextBlock(txt),
+    trend?'\n# 必須キーワード\n以下を通常投稿に自然に含める：'+trend:'',
+    '',
+    '# 今日の投稿を'+(n+2)+'個作成',
+    '',
+    '## 構成（必ず守ること）',
+    '・1個目：朝のあいさつ投稿',
+    '　→「おはようございます！」から始まる明るい一言。140字以内。',
+    '',
+    '・2〜'+(n+1)+'個目：通常投稿（'+n+'個）',
+    '　→ 短文・長文・問いかけをバランスよく。全て140字以内。',
+    yt.length>0?'　→ YouTube動画の要点・気づきを自然に反映させること。':'',
+    xb.length>0?'　→ バズ投稿の構造を5個以上に反映させること。':'',
+    '',
+    '・'+(n+2)+'個目：夜のあいさつ投稿',
+    '　→「今日もお疲れ様でした！明日もいい日にしましょう！おやすみなさい🐧🌙」系。140字以内。',
+    '',
+    '## 全投稿共通ルール',
+    '・140字以内（厳守）・1行最大20字・空行でリズム',
+    '・AI感を消す・語尾に変化・絵文字1〜2個',
+    '・失敗談・本音：'+Math.max(2,Math.floor(n*0.2))+'個以上',
+    '',
+    '## 出力形式',
+    '---1---','[朝のあいさつ]','','---2---','[通常投稿]','','（---'+(n+2)+'---まで続ける）',
+    '','---'+(n+2)+'---','[夜のあいさつ]'
+  ].filter(l=>l!==false&&l!==null&&l!==undefined).join('\n');
+
+  prompts.daily=prompt;
+  document.getElementById('daily-prompt').textContent=prompt;
+  document.getElementById('daily-result').style.display='block';
+  window.scrollTo(0,300);
+}
+
+// ── Thread ──
+function genThread(){
+  const theme=el('thread-theme');const kw=el('thread-kw');
+  if(!theme){showErr('thread-err','テーマを入力してください');return;}
+  hideErr('thread-err');
+  prompts.thread=[
+    '# キャラ設定（絶対に変えない）',getChar(),
+    '\n# スレッドテーマ',theme,kw?'キーワード：'+kw:'',
+    '\n# 5投稿スレッドを作成',
+    '\n## 構成（厳守）',
+    '【1/5】フック → 「1/」から始める。数字・逆説・衝撃で読者を止める。',
+    '【2/5】背景・問題 → なぜこの話をするか。読者が自分ごとに感じる内容。',
+    '【3/5】失敗・体験 → リアルな失敗か転換点。具体的な数字を入れる。',
+    '【4/5】学び・解決 → 気づいたこと・実際に変わった内容。再現性あり。',
+    '【5/5】まとめ・CTA → 要点一言＋「フォローで並走しよう」系で締める。',
+    '\n## ルール',
+    '・各投稿140字以内・ストーリーが続くように構成',
+    '・AI感を消す・語尾に変化・絵文字各投稿1個',
+    '\n# 出力形式',
+    '【1/5】\n[投稿文]\n\n【2/5】\n[投稿文]\n\n（【5/5】まで続ける）'
+  ].join('\n');
+  document.getElementById('thread-prompt').textContent=prompts.thread;
+  document.getElementById('thread-result').style.display='block';
+  window.scrollTo(0,200);
+}
+
+// ── Reply ──
+function genReply(){
+  const post=el('reply-post');
+  if(!post){showErr('reply-err','投稿の本文を入力してください');return;}
+  hideErr('reply-err');
+  prompts.reply=[
+    '# キャラ設定（絶対に変えない）',getChar(),
+    '\n# リプライ対象の投稿\n---',post,'---',
+    '\n# 上記の投稿をよく読んでリプライ文を3パターン作成',
+    '\n## ルール',
+    '・必ず投稿内容に沿ったリプ（ズレ禁止）',
+    '・相手の主張を自分の言葉で言い換える',
+    '・自分の実体験か数字を一言添える',
+    '・最後に行動宣言か問いかけで締める',
+    '・2〜3文・短くテンポよく',
+    '・語尾は「〜ですね」「〜ます」など丁寧語ベース',
+    '・絵文字を1個だけ自然に入れる',
+    '・「〜でしょう」「〜と言えます」禁止',
+    '\n# 出力',
+    'パターンA（共感型）：\n[リプライ文]\n\nパターンB（意見型）：\n[リプライ文]\n\nパターンC（質問型）：\n[リプライ文]'
+  ].join('\n');
+  document.getElementById('reply-prompt').textContent=prompts.reply;
+  document.getElementById('reply-result').style.display='block';
+  window.scrollTo(0,200);
+}
+
+// ── Ideas ──
+const IDEA_TPLS=[
+  {t:'投資',f:(k,c)=>`「${k}」と${c}の関係をリアル視点で語る`},
+  {t:'体験',f:(k,c)=>`「${k}」について実際にやってみたリアルな話`},
+  {t:'気づき',f:(k,c)=>`「${k}」で気づいた、お金の本質的な話`},
+  {t:'論争',f:(k,c)=>`「${k}」やった方がいい？本音で語る`},
+  {t:'共感',f:(k,c)=>`「${k}」が怖くて動けない人の気持ち、わかる`},
+  {t:'ストーリー',f:(k,c)=>`手取り20万の自分が「${k}」に向き合った話`},
+  {t:'質問',f:(k,c)=>`「${k}」について皆さんはどう思いますか？`},
+  {t:'日常',f:(k,c)=>`「${k}」のニュース見ながら考えたこと`},
+  {t:'投資',f:(k,c)=>`${k}と${c}の意外な関係`},
+  {t:'気づき',f:(k,c)=>`20代が今すぐ「${k}」について知るべきこと`},
+  {t:'体験',f:(k,c)=>`「${k}」を1ヶ月やってみて変わったこと`},
+  {t:'共感',f:(k,c)=>`「${k}」の話を周りにできない人へ`},
+  {t:'ストーリー',f:(k,c)=>`「${k}」で失敗した話と、学んだこと`},
+  {t:'質問',f:(k,c)=>`「${k}」について正直に教えてほしい`},
+  {t:'日常',f:(k,c)=>`今日の「${k}」ニュース、凡人目線で解説`},
+];
+function genIdeas(){
+  const raw=el('idea-trend');
+  if(!raw){showErr('idea-err','トレンドワードを入力してください');return;}
+  hideErr('idea-err');
+  const kws=raw.split(/[,、，\s]+/).filter(k=>k);
+  const ct=char?char.themes.split(',')[0]:'副業';
+  const listEl=document.getElementById('idea-list');
+  listEl.innerHTML=IDEA_TPLS.map((tpl,i)=>{
+    const k=kws[i%kws.length]||kws[0];
+    const theme=tpl.f(k,ct);
+    return `<div class="idea-card" id="idea-${i}" onclick="pickIdea(${i},'${esc(theme)}')">
+      <div class="idea-num">IDEA ${String(i+1).padStart(2,'0')}</div>
+      <div class="idea-theme">${theme}</div>
+      <div class="idea-meta">${tpl.t}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('idea-results').style.display='block';
+  window.scrollTo(0,200);
+}
+function pickIdea(i,theme){
+  selectedIdea=theme;
+  document.querySelectorAll('.idea-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('idea-'+i).classList.add('selected');
+  document.getElementById('idea-selected').textContent=theme;
+  document.getElementById('idea-apply').style.display='block';
+  document.getElementById('idea-apply').scrollIntoView({behavior:'smooth'});
+}
+function applyIdea(){
+  if(!selectedIdea)return;
+  document.getElementById('post-neta').value=selectedIdea;
+  const t=el('idea-trend');
+  if(t)document.getElementById('post-trend').value=t;
+  goTab('post');
+  setTimeout(()=>document.getElementById('post-neta').scrollIntoView({behavior:'smooth'}),300);
+}
+function resetIdea(){
+  selectedIdea='';
+  document.getElementById('idea-results').style.display='none';
+  document.getElementById('idea-apply').style.display='none';
+  document.getElementById('idea-trend').value='';
+  window.scrollTo(0,0);
+}
+
+// ── Buzz ──
+function genBuzz(){
+  const text=el('buzz-text');
+  if(!text){showErr('buzz-err','投稿の本文を入力してください');return;}
+  hideErr('buzz-err');
+  prompts.buzz=[
+    '# キャラ設定（参考）',getChar(),
+    '\n# 分析対象の投稿\n---',text,'---',
+    '\n# 上記の投稿を詳細に分析してください',
+    '\n## 分析項目',
+    '### フック分析',
+    '・1行目の型（数字/逆説/共感/問いかけ/告白/論争/経験談/比較/衝撃/気づき）',
+    '・なぜこの1行目がスクロールを止めるか',
+    '### 投稿構造',
+    '・全体の構成パターン・改行・リズムの特徴・効果的なワード',
+    '### 感情要素',
+    '・どの感情を刺激しているか（共感/驚き/不安/希望/怒り/好奇心）',
+    '### バズ理由',
+    '・なぜRT・いいね・保存されたか',
+    '\n## 同構造の投稿を5個生成',
+    '上記のキャラ設定で、同じ構造・感情・リズムの投稿を5個生成。コピー禁止。',
+    '\n## 投稿生成の絶対ルール',
+    '・全投稿140字以内（厳守）・1行最大20字・空行でリズム',
+    '・AI感を消す・語尾に変化・絵文字1〜2個',
+    '\n# 出力形式',
+    '## バズ分析\n[分析結果]\n\n---ここから投稿（全て140字以内）---\n\n---1---\n[投稿文]\n\n---2---\n[投稿文]\n\n---3---\n[投稿文]\n\n---4---\n[投稿文]\n\n---5---\n[投稿文]'
+  ].join('\n');
+  document.getElementById('buzz-prompt').textContent=prompts.buzz;
+  document.getElementById('buzz-result').style.display='block';
+  window.scrollTo(0,200);
+}
+
+// ── Stats ──
+function saveRec(){
+  const text=el('rec-text');if(!text)return;
+  records.unshift({text,type:document.getElementById('rec-type').value,imp:parseInt(el('rec-imp'))||0,like:parseInt(el('rec-like'))||0,rt:parseInt(el('rec-rt'))||0,date:new Date().toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})});
+  if(records.length>100)records=records.slice(0,100);
+  localStorage.setItem('sgt_records',JSON.stringify(records));
+  ['rec-text','rec-imp','rec-like','rec-rt'].forEach(id=>document.getElementById(id).value='');
+  renderStats();showToast('💾 記録しました');
+}
+function renderStats(){
+  const n=records.length;
+  const fmt=v=>v>=10000?(v/10000).toFixed(1)+'万':v>=1000?(v/1000).toFixed(1)+'K':String(v);
+  const avgImp=n?Math.round(records.reduce((s,r)=>s+r.imp,0)/n):0;
+  const bestImp=n?Math.max(...records.map(r=>r.imp)):0;
+  const avgLike=n?Math.round(records.reduce((s,r)=>s+r.like,0)/n):0;
+  document.getElementById('st-total').textContent=n;
+  document.getElementById('st-avg').textContent=fmt(avgImp);
+  document.getElementById('st-best').textContent=fmt(bestImp);
+  document.getElementById('st-like').textContent=fmt(avgLike);
+  const types=['短文','長文','スレッド','論争','質問系','あいさつ'];
+  const td={};
+  types.forEach(t=>{const rows=records.filter(r=>r.type===t);td[t]={avg:rows.length?Math.round(rows.reduce((s,r)=>s+r.imp,0)/rows.length):0,n:rows.length};});
+  const maxA=Math.max(...Object.values(td).map(d=>d.avg),1);
+  const chartEl=document.getElementById('stats-chart');
+  const active=types.filter(t=>td[t].n>0);
+  chartEl.innerHTML=active.length===0?'<div class="empty"><div class="empty-icon">📊</div>投稿を記録すると表示されます</div>':active.map(t=>`<div class="chart-row"><div class="chart-header"><span class="chart-key">${t}（${td[t].n}件）</span><span class="chart-val">${fmt(td[t].avg)}</span></div><div class="chart-bg"><div class="chart-bar" style="width:${Math.round(td[t].avg/maxA*100)}%"></div></div></div>`).join('');
+  const listEl=document.getElementById('rec-list');
+  listEl.innerHTML=records.length===0?'<div class="empty"><div class="empty-icon">📝</div>まだ記録がありません</div>':records.map(r=>`<div class="rec-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:10px;color:var(--text3)">${r.date}</span><span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(29,155,240,0.1);color:#1d9bf0">${r.type}</span></div><div style="font-size:12px;color:var(--text2);margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.text}</div><div style="display:flex;gap:14px;font-size:11px;color:var(--text3)"><span>👁 <b style="color:var(--text)">${fmt(r.imp)}</b></span><span>❤️ <b style="color:var(--text)">${r.like}</b></span><span>🔁 <b style="color:var(--text)">${r.rt}</b></span></div></div>`).join('');
+}
+
+// ── Utils ──
+function copyBox(boxId,btnId){
+  const box=document.getElementById(boxId);
+  const text=prompts[boxId.replace('-prompt','')]||box.textContent;
+  copyText(text);
+  box.classList.add('copied');
+  const btn=document.getElementById(btnId);
+  if(btn){const orig=btn.textContent;btn.textContent='✅ コピー済！AIに貼り付けよう';btn.classList.add('btn-green');setTimeout(()=>{btn.textContent=orig;btn.classList.remove('btn-green');box.classList.remove('copied');},3000);}
+}
+function copyText(text){
+  if(navigator.clipboard){navigator.clipboard.writeText(text).catch(()=>fbCopy(text));}else{fbCopy(text);}
+  showToast('📋 コピーしました');
+}
+function fbCopy(text){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function showErr(id,msg){const e=document.getElementById(id);if(e){e.textContent=msg;e.classList.add('show');}}
+function hideErr(id){const e=document.getElementById(id);if(e)e.classList.remove('show');}
+function resetSection(name){
+  const r=document.getElementById(name+'-result');if(r)r.style.display='none';
+  const inputs=[name+'-neta',name+'-text',name+'-theme',name+'-post'];
+  inputs.forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  window.scrollTo(0,0);
+}
+function el(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function setEl(id,val){const e=document.getElementById(id);if(e)e.value=val||'';}
+function esc(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');}
+
+// ── Init ──
+loadChar();renderStats();
+</script>
+</body>
+</html>
